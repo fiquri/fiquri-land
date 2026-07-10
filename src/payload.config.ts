@@ -7,8 +7,19 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
-import { Users } from './collections/Users'
-import { Media } from './collections/Media'
+import { Hero } from './collections/Hero';
+import { About } from './collections/About';
+import { Experiences } from './collections/Experiences';
+import { Users } from './collections/Users';
+import { Media } from './collections/Media';
+import { Site } from './collections/Site';
+import { AuditLogs } from './collections/AuditLogs';
+
+
+
+
+import { Settings } from './globals/Settings';
+
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -20,7 +31,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  globals: [Settings],
+  collections: [Users, Media, Hero, About,Experiences, Site, AuditLogs],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -35,5 +47,15 @@ export default buildConfig({
   plugins: [
     payloadCloudPlugin(),
     // storage-adapter-placeholder
+  ],
+  endpoints: [
+    {
+      path: '/welcome', // Payload akan otomatis membuat endpoint /api/welcome
+      method: 'get',
+      handler: async (req) => {
+         // Logika Anda di sini
+         return Response.json({ message: 'Berhasil' });
+      },
+    },
   ],
 })
