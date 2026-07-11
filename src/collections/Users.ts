@@ -22,4 +22,24 @@ export const Users: CollectionConfig = {
       },
    }
   ],
+  hooks: {
+    afterChange: [
+      async ({ operation, doc, req, previousDoc }) => {
+        // Gunakan payload.create untuk mencatat log
+        await req.payload.create({
+          collection: 'audit-logs',
+          data: {
+            action: operation, // 'create' atau 'update'
+            collectionName: 'users',
+            documentId: doc.id.toString(),
+            user: req.user?.id,
+            changes: {
+              before: previousDoc,
+              after: doc,
+            },
+          },
+        });
+      },
+    ],
+  },
 }

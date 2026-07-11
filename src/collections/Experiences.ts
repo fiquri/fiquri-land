@@ -1,4 +1,6 @@
 import type { CollectionConfig } from 'payload'
+import { lexicalEditor, FixedToolbarFeature, HeadingFeature, BoldFeature, ItalicFeature } from '@payloadcms/richtext-lexical'
+
 
 export const Experiences: CollectionConfig = {
   slug: 'experiences',
@@ -21,6 +23,15 @@ export const Experiences: CollectionConfig = {
       type: 'richText',
       label: 'Summary',
       required: true,
+      editor: lexicalEditor({
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures,
+            FixedToolbarFeature(), // <--- Import fitur ini
+            HeadingFeature(),
+            BoldFeature(),
+            ItalicFeature(),
+        ],
+      }),
     },
     {
       name: 'skills',
@@ -54,7 +65,6 @@ export const Experiences: CollectionConfig = {
     afterChange: [
       async ({ operation, doc, req, previousDoc }) => {
         // Gunakan payload.create untuk mencatat log
-        console.log(doc)
         await req.payload.create({
           collection: 'audit-logs',
           data: {

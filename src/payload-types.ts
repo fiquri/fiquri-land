@@ -271,6 +271,7 @@ export interface Site {
   parameter_id: string;
   seq: number;
   value: string;
+  description?: string | null;
   created_by?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
@@ -481,6 +482,7 @@ export interface SiteSelect<T extends boolean = true> {
   parameter_id?: T;
   seq?: T;
   value?: T;
+  description?: T;
   created_by?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -545,7 +547,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Setting {
   id: number;
   author: string;
-  bio: string;
+  bio?: string | null;
   language: 'en' | 'id';
   updatedAt?: string | null;
   createdAt?: string | null;

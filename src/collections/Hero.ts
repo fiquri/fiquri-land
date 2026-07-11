@@ -1,13 +1,23 @@
 import type { CollectionConfig } from 'payload'
+import { lexicalEditor, FixedToolbarFeature, HeadingFeature, BoldFeature, ItalicFeature } from '@payloadcms/richtext-lexical'
+import { getCollectionLimit } from '@/lib/rule/limitUtils';
+
 
 export const Hero: CollectionConfig = {
   slug: 'hero',
   timestamps: true, // <--- Ini otomatis membuat createdAt & updatedAt
   admin: {
     useAsTitle: 'title',
+    components: {
+      beforeListTable: ['@/components/wrappers/HeroLimit'] ,    
+    },
   },
   access: {
     read: () => true,
+    create: async ({ req }) => {
+      const { limit, total } = await getCollectionLimit(req.payload, 'hero', 'hero_limit');
+      return total < limit;
+    },
   },
   fields: [
     {
@@ -21,6 +31,15 @@ export const Hero: CollectionConfig = {
       type: 'richText',
       label: 'Summary',
       required: true,
+       editor: lexicalEditor({
+        features: ({ defaultFeatures }) => [
+          ...defaultFeatures,
+            FixedToolbarFeature(), // <--- Import fitur ini
+            HeadingFeature(),
+            BoldFeature(),
+            ItalicFeature(),
+        ],
+      }),
     },
     {
       name: 'cta button',
@@ -43,6 +62,24 @@ export const Hero: CollectionConfig = {
           data.created_by = req.user.id;
         }
         return data;
+      },
+    ],
+    afterChange: [
+      async ({ operation, doc, req, previousDoc }) => {
+        // Gunakan payload.create untuk mencatat log
+        await req.payload.create({
+          collection: 'audit-logs',
+          data: {
+            action: operation, // 'create' atau 'update'
+            collectionName: 'hero',
+            documentId: doc.id.toString(),
+            user: req.user?.id,
+            changes: {
+              before: previousDoc,
+              after: doc,
+            },
+          },
+        });
       },
     ],
   },

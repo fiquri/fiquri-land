@@ -1,26 +1,18 @@
 import type { CollectionConfig } from 'payload'
 
+
 export const Site: CollectionConfig = {
   slug: 'site',
   timestamps: true, // <--- Ini otomatis membuat createdAt & updatedAt
   admin: {
     useAsTitle: 'parameter_id',
+    group: 'Admin Menu', // Semua koleksi dengan nama grup ini akan berkumpul di sini
   },
   access: {
-    read: ({ req }) => {
-      if (req.user) {
-        return true;
-      }
-      const parameterId = req.query.parameter_id;
-      if (!parameterId) return false;
-
-      // Mengembalikan objek query agar data yang diambil otomatis terfilter
-      return {
-        'parameter_id': {
-          equals: parameterId,
-        },
-      };
-    },
+    create: ({ req: { user } })  => user?.role === 'admin',
+    update: ({ req: { user } })  => user?.role === 'admin',
+    delete: ({ req: { user } })  => user?.role === 'admin',
+    read: ({ req: { user } })  => user?.role === 'admin',
   },
   fields: [
     {
@@ -42,6 +34,11 @@ export const Site: CollectionConfig = {
       required: true,
     },
     {
+      name: 'description',
+      type: 'text',
+      label: 'Description'
+    },
+    {
       name: 'created_by',
       type: 'relationship',
       relationTo: 'users',
@@ -56,6 +53,24 @@ export const Site: CollectionConfig = {
           data.created_by = req.user.id;
         }
         return data;
+      },
+    ],
+    afterChange: [
+      async ({ operation, doc, req, previousDoc }) => {
+        // Gunakan payload.create untuk mencatat log
+        await req.payload.create({
+          collection: 'audit-logs',
+          data: {
+            action: operation, // 'create' atau 'update'
+            collectionName: 'site',
+            documentId: doc.id.toString(),
+            user: req.user?.id,
+            changes: {
+              before: previousDoc,
+              after: doc,
+            },
+          },
+        });
       },
     ],
   },

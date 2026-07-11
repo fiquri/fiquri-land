@@ -14,12 +14,12 @@ export const Settings: GlobalConfig = {
     },
     {
       name: 'bio',
-      type: 'textarea',
-      required: true,
+      type: 'textarea'
     },
     {
       name: 'language',
       type: 'select',
+      defaultValue: 'id', // Menjadikan 'Indonesian' sebagai pilihan default
       options: [
         { label: 'English', value: 'en' },
         { label: 'Indonesian', value: 'id' },

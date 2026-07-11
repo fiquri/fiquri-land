@@ -3,7 +3,8 @@ import { CollectionConfig } from 'payload';
 export const AuditLogs: CollectionConfig = {
   slug: 'audit-logs',
   admin: {
-    useAsTitle: 'action',
+    useAsTitle: 'collectionName',
+    group: 'Admin Menu', // Semua koleksi dengan nama grup ini akan berkumpul di sini
     components: {
         edit: {
            beforeDocumentControls: [
@@ -12,6 +13,7 @@ export const AuditLogs: CollectionConfig = {
         },
     },
   },
+  
   // KUNCI: Mencegah user mengedit/menambah via Dashboard
   access: {
     create: () => false, // Tidak ada yang bisa insert manual
